@@ -1,0 +1,10 @@
+{
+  "name": "checkout-flow-optimization",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix react-checkout-demo",
+    "build": "npm run build --prefix react-checkout-demo",
+    "preview": "npm run preview --prefix react-checkout-demo",
+    "install:app": "npm install --prefix react-checkout-demo"
+  }
+}
