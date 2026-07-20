@@ -378,3 +378,62 @@ src/
 ## License
 
 MIT
+
+---
+
+## Website Flow
+
+End-to-end user journeys for the **Control** (production defaults) and **Variation** (Express Checkout test) experiences driven by the `checkoutFlowOptimization` feature flag.
+
+### Control Flow
+
+Production defaults: classic checkout, progress bar enabled, shipping steps enabled, no recommendations.
+
+```mermaid
+flowchart TD
+    A[Landing Page] --> B[Browse Products]
+    B --> C[Product Details]
+    C --> D[Add to Cart]
+    D --> E[Shopping Cart]
+    E --> F[Checkout - Classic Layout]
+    F --> G[Progress Bar]
+    G --> H[Shipping Address]
+    H --> I[Shipping Method]
+    I --> J[Payment - Stripe]
+    J --> K[Review Order]
+    K --> L[Place Order]
+    L --> M[purchaseVwo Event]
+    M --> N[Thank You Page]
+    N --> O[Continue Shopping]
+```
+
+### Variation Flow
+
+Express Checkout test values: modern layout, no progress bar, shipping skipped, recommendations shown, review skipped.
+
+```mermaid
+flowchart TD
+    A[Landing Page] --> B[Browse Products]
+    B --> C[Product Details]
+    C --> D[Add to Cart]
+    D --> E[Shopping Cart]
+    E --> F[Express Checkout - Modern Layout]
+    F --> G[Payment - Stripe]
+    G --> H[Place Order]
+    H --> I[purchaseVwo Event]
+    I --> J[Thank You Page]
+    J --> K[Continue Shopping]
+
+    F -.->|Skipped| S1[Progress Bar]
+    F -.->|Skipped| S2[Shipping Address]
+    F -.->|Skipped| S3[Shipping Method]
+    F -.->|Skipped| S4[Review Order]
+    F --> R[Recommended Products]
+
+    style F fill:#e94560,color:#fff
+    style R fill:#e94560,color:#fff
+    style S1 fill:#f9f9f9,stroke:#ccc,stroke-dasharray:4 4
+    style S2 fill:#f9f9f9,stroke:#ccc,stroke-dasharray:4 4
+    style S3 fill:#f9f9f9,stroke:#ccc,stroke-dasharray:4 4
+    style S4 fill:#f9f9f9,stroke:#ccc,stroke-dasharray:4 4
+```
