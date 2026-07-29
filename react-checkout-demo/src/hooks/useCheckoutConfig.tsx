@@ -15,7 +15,11 @@ import {
   logSdkInitialized,
   VWO_FEATURE_FLAG_KEY,
 } from '../services/vwo';
-import type { ResolvedCheckoutConfig, SdkStatus, VwoCheckoutVariables } from '../types/vwo';
+import type {
+  ResolvedCheckoutConfig,
+  SdkStatus,
+  VwoCheckoutVariables,
+} from '../types/vwo';
 
 interface CheckoutConfigContextValue {
   isReady: boolean;
@@ -26,10 +30,17 @@ interface CheckoutConfigContextValue {
   config: ResolvedCheckoutConfig;
   userId: string;
   sdkStatus: SdkStatus;
+
   generateNewUser: () => void;
+
+  /**
+   * Update VWO Attributes
+   */
+  updateAttributes: (attributes: Record<string, unknown>) => void;
 }
 
-const CheckoutConfigContext = createContext<CheckoutConfigContextValue | null>(null);
+const CheckoutConfigContext =
+  createContext<CheckoutConfigContextValue | null>(null);
 
 interface CheckoutConfigProviderProps {
   children: ReactNode;
@@ -42,10 +53,18 @@ export function CheckoutConfigProvider({
   userId,
   onUserIdChange,
 }: CheckoutConfigProviderProps) {
-  const [sdkStatus, setSdkStatus] = useState<SdkStatus>('initializing');
+  const [sdkStatus, setSdkStatus] =
+    useState<SdkStatus>('initializing');
 
-  const { isReady: clientReady } = useVWOClient();
-  const { flag, isReady: flagReady } = useGetFlag(VWO_FEATURE_FLAG_KEY);
+  const {
+    isReady: clientReady,
+    setAttributes,
+  } = useVWOClient();
+
+  const {
+    flag,
+    isReady: flagReady,
+  } = useGetFlag(VWO_FEATURE_FLAG_KEY);
 
   useEffect(() => {
     if (clientReady) {
@@ -65,6 +84,25 @@ export function CheckoutConfigProvider({
     onUserIdChange(newId);
   }, [onUserIdChange]);
 
+  /**
+   * Updates VWO User Attributes
+   */
+  const updateAttributes = useCallback(
+    (attributes: Record<string, unknown>) => {
+      if (!clientReady) {
+        console.warn(
+          'VWO SDK is not ready. Skipping attribute update.',
+        );
+        return;
+      }
+
+      console.log('Updating VWO Attributes:', attributes);
+
+      setAttributes(attributes);
+    },
+    [clientReady, setAttributes],
+  );
+
   const value = useMemo(
     () => ({
       isReady: flagReady && clientReady,
@@ -76,19 +114,34 @@ export function CheckoutConfigProvider({
       userId,
       sdkStatus,
       generateNewUser,
+      updateAttributes,
     }),
-    [flagReady, clientReady, evaluation, userId, sdkStatus, generateNewUser],
+    [
+      flagReady,
+      clientReady,
+      evaluation,
+      userId,
+      sdkStatus,
+      generateNewUser,
+      updateAttributes,
+    ],
   );
 
   return (
-    <CheckoutConfigContext.Provider value={value}>{children}</CheckoutConfigContext.Provider>
+    <CheckoutConfigContext.Provider value={value}>
+      {children}
+    </CheckoutConfigContext.Provider>
   );
 }
 
 export function useCheckoutConfig(): CheckoutConfigContextValue {
   const context = useContext(CheckoutConfigContext);
+
   if (!context) {
-    throw new Error('useCheckoutConfig must be used within a CheckoutConfigProvider');
+    throw new Error(
+      'useCheckoutConfig must be used within a CheckoutConfigProvider',
+    );
   }
+
   return context;
 }
