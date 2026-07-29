@@ -124,10 +124,10 @@ All credentials are hardcoded in `src/services/vwo.ts` for demo purposes. No `.e
 
 | Setting | Constant | Value |
 |---------|----------|-------|
-| Account ID | `VWO_ACCOUNT_ID` | `995166` |
-| SDK Key | `VWO_SDK_KEY` | `89534224fb2eba29d9a51c6a2a50c5b6` |
-| Feature Flag Key | `VWO_FEATURE_FLAG_KEY` | `checkoutFlowOptimization` |
-| Purchase Event | `VWO_PURCHASE_EVENT` | `purchaseVwo` |
+| Account ID | `VWO_ACCOUNT_ID` | `your account id` |
+| SDK Key | `VWO_SDK_KEY` | `Your SDK key` |
+| Feature Flag Key | `VWO_FEATURE_FLAG_KEY` | `your Feature flag key` |
+| Purchase Event | `VWO_PURCHASE_EVENT` | `your event API name` |
 
 ### Initialization (App.tsx)
 
